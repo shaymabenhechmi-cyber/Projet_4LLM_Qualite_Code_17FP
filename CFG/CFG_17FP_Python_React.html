@@ -1,0 +1,1061 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFG des 17 processus fonctionnels – Python et React</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:1rem 1.5rem;background:#fff;color:#111}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px}nav{position:sticky;top:0;background:#fff;padding:.5rem 0;border-bottom:1px solid #ddd;z-index:5}
+nav a{margin-right:.6rem;text-decoration:none;color:#2563eb;font-weight:600}.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.two>div{overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px;padding:.5rem}.meta{color:#555;font-size:.9rem}
+.legend span{display:inline-block;padding:2px 10px;border-radius:4px;margin-right:6px;border:1px solid #999}
+section{margin-top:2rem}@media(max-width:900px){.two{grid-template-columns:1fr}}@media print{nav{display:none}section{page-break-before:always}}</style></head><body>
+<h1>Control Flow Graphs – 17 processus fonctionnels (FP01–FP17)</h1>
+<p>CFG reconstruits à partir des spécifications du fichier Claude (Python : Flask + PyMongo ; React : hooks + Axios). Ils ne sont pas lus dans le code réel : à confronter au code généré et au comptage de l’onglet « Détail mouvements ».</p>
+<p class="legend"><span style="background:#c4b5fd">Entry</span><span style="background:#fca5a5">eXit</span><span style="background:#fde68a">Read</span><span style="background:#86efac">Write</span> Losange = décision · trait pointillé = chemin d’exception</p>
+<nav><a href="#FP01">FP01</a> <a href="#FP02">FP02</a> <a href="#FP03">FP03</a> <a href="#FP04">FP04</a> <a href="#FP05">FP05</a> <a href="#FP06">FP06</a> <a href="#FP07">FP07</a> <a href="#FP08">FP08</a> <a href="#FP09">FP09</a> <a href="#FP10">FP10</a> <a href="#FP11">FP11</a> <a href="#FP12">FP12</a> <a href="#FP13">FP13</a> <a href="#FP14">FP14</a> <a href="#FP15">FP15</a> <a href="#FP16">FP16</a> <a href="#FP17">FP17</a></nav>
+<section id="FP01"><h2>FP01 – Login with email</h2>
+<p class="meta">Route : <code>POST /login</code> · Données : User(email, password) · Mouvements du graphe Python : E=1 R=1 W=0 X=2 (total 4 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP01S([Start: POST /login]):::p
+  FP01p1[&quot;data = request.get_json()&lt;br/&gt;E: User(email, password)&quot;]:::e
+  FP01S --&gt; FP01p1
+  FP01END([End]):::p
+  FP01EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01EXC --&gt; FP01END
+  FP01p2[&quot;try:&quot;]
+  FP01p1 --&gt; FP01p2
+  FP01p3{&quot;email missing ?&quot;}
+  FP01p2 --&gt; FP01p3
+  FP01p4[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01p3 -- yes --&gt; FP01p4 --&gt; FP01END
+  FP01p5{&quot;password missing ?&quot;}
+  FP01p3 -- no --&gt; FP01p5
+  FP01p6[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01p5 -- yes --&gt; FP01p6 --&gt; FP01END
+  FP01p7{&quot;invalid email format ?&quot;}
+  FP01p5 -- no --&gt; FP01p7
+  FP01p8[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01p7 -- yes --&gt; FP01p8 --&gt; FP01END
+  FP01p9[&quot;user = find_one(email)&lt;br/&gt;R: User&quot;]:::r
+  FP01p7 -- no --&gt; FP01p9
+  FP01p10{&quot;user not found ?&quot;}
+  FP01p9 --&gt; FP01p10
+  FP01p11[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01p10 -- yes --&gt; FP01p11 --&gt; FP01END
+  FP01p12{&quot;incorrect password ?&quot;}
+  FP01p10 -- no --&gt; FP01p12
+  FP01p13[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01p12 -- yes --&gt; FP01p13 --&gt; FP01END
+  FP01p14[&quot;token = create_access_token(user.id)&quot;]
+  FP01p12 -- no --&gt; FP01p14
+  FP01p15[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP01p14 --&gt; FP01p15
+  FP01p16[&quot;return jsonify(result), 200&lt;br/&gt;X: User&quot;]:::x
+  FP01p15 --&gt; FP01p16
+  FP01p16 --&gt; FP01END
+  FP01p9 -.-&gt; FP01EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP01rS([Start: render component]):::p
+  FP01r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: User(email, password) (UI)&quot;]:::e
+  FP01r2{&quot;required input missing ?&quot;}
+  FP01r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01r4[&quot;try: axios post(&#x27;/login&#x27;)&lt;br/&gt;X: request to API&quot;]:::x
+  FP01r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP01r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP01r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP01r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP01rEND([End]):::p
+  FP01rS --&gt; FP01r1 --&gt; FP01r2
+  FP01r2 -- yes --&gt; FP01r3 --&gt; FP01rEND
+  FP01r2 -- no --&gt; FP01r4 --&gt; FP01r5 --&gt; FP01r6 --&gt; FP01rEND
+  FP01r4 -. error .-&gt; FP01r7 --&gt; FP01r8 --&gt; FP01rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP02"><h2>FP02 – Login with external app</h2>
+<p class="meta">Route : <code>POST /login/external</code> · Données : User(email, name, photo) · Mouvements du graphe Python : E=2 R=1 W=0 X=3 (total 6 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP02S([Start: POST /login/external]):::p
+  FP02p1[&quot;data = request.get_json()&lt;br/&gt;E: User(email, name, photo)&quot;]:::e
+  FP02S --&gt; FP02p1
+  FP02END([End]):::p
+  FP02EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP02EXC --&gt; FP02END
+  FP02p2[&quot;try:&quot;]
+  FP02p1 --&gt; FP02p2
+  FP02p3[&quot;profile = verify_google_token(token)&lt;br/&gt;X + E: external actor&quot;]:::x
+  FP02p2 --&gt; FP02p3
+  FP02p4{&quot;external auth failed ?&quot;}
+  FP02p3 --&gt; FP02p4
+  FP02p5[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP02p4 -- yes --&gt; FP02p5 --&gt; FP02END
+  FP02p6[&quot;user = find_one(email)&lt;br/&gt;R: User&quot;]:::r
+  FP02p4 -- no --&gt; FP02p6
+  FP02p7{&quot;user not found ?&quot;}
+  FP02p6 --&gt; FP02p7
+  FP02p8[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP02p7 -- yes --&gt; FP02p8 --&gt; FP02END
+  FP02p9[&quot;token = create_access_token(user.id)&quot;]
+  FP02p7 -- no --&gt; FP02p9
+  FP02p10[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP02p9 --&gt; FP02p10
+  FP02p11[&quot;return jsonify(result), 200&lt;br/&gt;X: User&quot;]:::x
+  FP02p10 --&gt; FP02p11
+  FP02p11 --&gt; FP02END
+  FP02p3 -.-&gt; FP02EXC
+  FP02p6 -.-&gt; FP02EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP02rS([Start: render component]):::p
+  FP02r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: User(email, name, photo) (UI)&quot;]:::e
+  FP02r2{&quot;required input missing ?&quot;}
+  FP02r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP02r4[&quot;try: axios post(&#x27;/login/external&#x27;)&lt;br/&gt;X: request to API&quot;]:::x
+  FP02r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP02r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP02r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP02r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP02rEND([End]):::p
+  FP02rS --&gt; FP02r1 --&gt; FP02r2
+  FP02r2 -- yes --&gt; FP02r3 --&gt; FP02rEND
+  FP02r2 -- no --&gt; FP02r4 --&gt; FP02r5 --&gt; FP02r6 --&gt; FP02rEND
+  FP02r4 -. error .-&gt; FP02r7 --&gt; FP02r8 --&gt; FP02rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP03"><h2>FP03 – Register with email</h2>
+<p class="meta">Route : <code>POST /register</code> · Données : User(email, password, date_birth, name, username, photo) · Mouvements du graphe Python : E=1 R=1 W=1 X=2 (total 5 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP03S([Start: POST /register]):::p
+  FP03p1[&quot;data = request.get_json()&lt;br/&gt;E: User(email, password, date_birth, name, username, photo)&quot;]:::e
+  FP03S --&gt; FP03p1
+  FP03END([End]):::p
+  FP03EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03EXC --&gt; FP03END
+  FP03p2[&quot;try:&quot;]
+  FP03p1 --&gt; FP03p2
+  FP03p3{&quot;a field is missing ?&quot;}
+  FP03p2 --&gt; FP03p3
+  FP03p4[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03p3 -- yes --&gt; FP03p4 --&gt; FP03END
+  FP03p5{&quot;invalid email ?&quot;}
+  FP03p3 -- no --&gt; FP03p5
+  FP03p6[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03p5 -- yes --&gt; FP03p6 --&gt; FP03END
+  FP03p7{&quot;weak password ?&quot;}
+  FP03p5 -- no --&gt; FP03p7
+  FP03p8[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03p7 -- yes --&gt; FP03p8 --&gt; FP03END
+  FP03p9{&quot;invalid date of birth ?&quot;}
+  FP03p7 -- no --&gt; FP03p9
+  FP03p10[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03p9 -- yes --&gt; FP03p10 --&gt; FP03END
+  FP03p11{&quot;invalid name / username ?&quot;}
+  FP03p9 -- no --&gt; FP03p11
+  FP03p12[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03p11 -- yes --&gt; FP03p12 --&gt; FP03END
+  FP03p13[&quot;exists = find_one(email)&lt;br/&gt;R: User&quot;]:::r
+  FP03p11 -- no --&gt; FP03p13
+  FP03p14{&quot;duplicate email ?&quot;}
+  FP03p13 --&gt; FP03p14
+  FP03p15[&quot;log warning + return 409&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03p14 -- yes --&gt; FP03p15 --&gt; FP03END
+  FP03p16[&quot;insert_one(user)&lt;br/&gt;W: User&quot;]:::w
+  FP03p14 -- no --&gt; FP03p16
+  FP03p17[&quot;build response id, name, username&quot;]
+  FP03p16 --&gt; FP03p17
+  FP03p18[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP03p17 --&gt; FP03p18
+  FP03p19[&quot;return jsonify(result), 200&lt;br/&gt;X: User&quot;]:::x
+  FP03p18 --&gt; FP03p19
+  FP03p19 --&gt; FP03END
+  FP03p13 -.-&gt; FP03EXC
+  FP03p16 -.-&gt; FP03EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP03rS([Start: render component]):::p
+  FP03r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: User(email, password, date_birth, name, username, photo) (UI)&quot;]:::e
+  FP03r2{&quot;required input missing ?&quot;}
+  FP03r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03r4[&quot;try: axios post(&#x27;/register&#x27;)&lt;br/&gt;X: request to API&quot;]:::x
+  FP03r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP03r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP03r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP03r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP03rEND([End]):::p
+  FP03rS --&gt; FP03r1 --&gt; FP03r2
+  FP03r2 -- yes --&gt; FP03r3 --&gt; FP03rEND
+  FP03r2 -- no --&gt; FP03r4 --&gt; FP03r5 --&gt; FP03r6 --&gt; FP03rEND
+  FP03r4 -. error .-&gt; FP03r7 --&gt; FP03r8 --&gt; FP03rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP04"><h2>FP04 – Register with external app</h2>
+<p class="meta">Route : <code>POST /register/external</code> · Données : User(email, name, photo, date_birth) · Mouvements du graphe Python : E=2 R=1 W=1 X=3 (total 7 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP04S([Start: POST /register/external]):::p
+  FP04p1[&quot;data = request.get_json()&lt;br/&gt;E: User(email, name, photo, date_birth)&quot;]:::e
+  FP04S --&gt; FP04p1
+  FP04END([End]):::p
+  FP04EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP04EXC --&gt; FP04END
+  FP04p2[&quot;try:&quot;]
+  FP04p1 --&gt; FP04p2
+  FP04p3[&quot;profile = verify_google_token(token)&lt;br/&gt;X + E: external actor&quot;]:::x
+  FP04p2 --&gt; FP04p3
+  FP04p4{&quot;external auth failed ?&quot;}
+  FP04p3 --&gt; FP04p4
+  FP04p5[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP04p4 -- yes --&gt; FP04p5 --&gt; FP04END
+  FP04p6{&quot;date_birth missing ?&quot;}
+  FP04p4 -- no --&gt; FP04p6
+  FP04p7[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP04p6 -- yes --&gt; FP04p7 --&gt; FP04END
+  FP04p8{&quot;invalid date of birth ?&quot;}
+  FP04p6 -- no --&gt; FP04p8
+  FP04p9[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP04p8 -- yes --&gt; FP04p9 --&gt; FP04END
+  FP04p10[&quot;exists = find_one(email)&lt;br/&gt;R: User&quot;]:::r
+  FP04p8 -- no --&gt; FP04p10
+  FP04p11{&quot;duplicate email ?&quot;}
+  FP04p10 --&gt; FP04p11
+  FP04p12[&quot;log warning + return 409&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP04p11 -- yes --&gt; FP04p12 --&gt; FP04END
+  FP04p13[&quot;insert_one(user)&lt;br/&gt;W: User&quot;]:::w
+  FP04p11 -- no --&gt; FP04p13
+  FP04p14[&quot;build response id, name, username&quot;]
+  FP04p13 --&gt; FP04p14
+  FP04p15[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP04p14 --&gt; FP04p15
+  FP04p16[&quot;return jsonify(result), 200&lt;br/&gt;X: User&quot;]:::x
+  FP04p15 --&gt; FP04p16
+  FP04p16 --&gt; FP04END
+  FP04p3 -.-&gt; FP04EXC
+  FP04p10 -.-&gt; FP04EXC
+  FP04p13 -.-&gt; FP04EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP04rS([Start: render component]):::p
+  FP04r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: User(email, name, photo, date_birth) (UI)&quot;]:::e
+  FP04r2{&quot;required input missing ?&quot;}
+  FP04r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP04r4[&quot;try: axios post(&#x27;/register/external&#x27;)&lt;br/&gt;X: request to API&quot;]:::x
+  FP04r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP04r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP04r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP04r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP04rEND([End]):::p
+  FP04rS --&gt; FP04r1 --&gt; FP04r2
+  FP04r2 -- yes --&gt; FP04r3 --&gt; FP04rEND
+  FP04r2 -- no --&gt; FP04r4 --&gt; FP04r5 --&gt; FP04r6 --&gt; FP04rEND
+  FP04r4 -. error .-&gt; FP04r7 --&gt; FP04r8 --&gt; FP04rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP05"><h2>FP05 – View account details</h2>
+<p class="meta">Route : <code>GET /account</code> · Données : User(id) · Mouvements du graphe Python : E=1 R=1 W=0 X=2 (total 4 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP05S([Start: GET /account]):::p
+  FP05p1[&quot;data = request.get_json()&lt;br/&gt;E: User(id)&quot;]:::e
+  FP05S --&gt; FP05p1
+  FP05END([End]):::p
+  FP05EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP05EXC --&gt; FP05END
+  FP05p2[&quot;try:&quot;]
+  FP05p1 --&gt; FP05p2
+  FP05p3{&quot;JWT valid ?&quot;}
+  FP05p2 --&gt; FP05p3
+  FP05p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP05p3 -- yes --&gt; FP05p4 --&gt; FP05END
+  FP05p5[&quot;user = find_one(id)&lt;br/&gt;R: User&quot;]:::r
+  FP05p3 -- no --&gt; FP05p5
+  FP05p6{&quot;account not found ?&quot;}
+  FP05p5 --&gt; FP05p6
+  FP05p7[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP05p6 -- yes --&gt; FP05p7 --&gt; FP05END
+  FP05p8[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP05p6 -- no --&gt; FP05p8
+  FP05p9[&quot;return jsonify(result), 200&lt;br/&gt;X: User&quot;]:::x
+  FP05p8 --&gt; FP05p9
+  FP05p9 --&gt; FP05END
+  FP05p5 -.-&gt; FP05EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP05rS([Start: render component]):::p
+  FP05r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: User(id) (UI)&quot;]:::e
+  FP05r2{&quot;required input missing ?&quot;}
+  FP05r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP05r4[&quot;try: axios get(&#x27;/account&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP05r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP05r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP05r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP05r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP05rEND([End]):::p
+  FP05rS --&gt; FP05r1 --&gt; FP05r2
+  FP05r2 -- yes --&gt; FP05r3 --&gt; FP05rEND
+  FP05r2 -- no --&gt; FP05r4 --&gt; FP05r5 --&gt; FP05r6 --&gt; FP05rEND
+  FP05r4 -. error .-&gt; FP05r7 --&gt; FP05r8 --&gt; FP05rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP06"><h2>FP06 – Edit account</h2>
+<p class="meta">Route : <code>PUT /account</code> · Données : User(email, name, username, date_birth, password, photo) · Mouvements du graphe Python : E=1 R=1 W=1 X=2 (total 5 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP06S([Start: PUT /account]):::p
+  FP06p1[&quot;data = request.get_json()&lt;br/&gt;E: User(email, name, username, date_birth, password, photo)&quot;]:::e
+  FP06S --&gt; FP06p1
+  FP06END([End]):::p
+  FP06EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06EXC --&gt; FP06END
+  FP06p2[&quot;try:&quot;]
+  FP06p1 --&gt; FP06p2
+  FP06p3{&quot;JWT valid ?&quot;}
+  FP06p2 --&gt; FP06p3
+  FP06p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06p3 -- yes --&gt; FP06p4 --&gt; FP06END
+  FP06p5{&quot;missing / invalid email, name, username ?&quot;}
+  FP06p3 -- no --&gt; FP06p5
+  FP06p6[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06p5 -- yes --&gt; FP06p6 --&gt; FP06END
+  FP06p7{&quot;invalid date of birth ?&quot;}
+  FP06p5 -- no --&gt; FP06p7
+  FP06p8[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06p7 -- yes --&gt; FP06p8 --&gt; FP06END
+  FP06p9{&quot;weak password ?&quot;}
+  FP06p7 -- no --&gt; FP06p9
+  FP06p10[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06p9 -- yes --&gt; FP06p10 --&gt; FP06END
+  FP06p11[&quot;user = find_one(id)&lt;br/&gt;R: User&quot;]:::r
+  FP06p9 -- no --&gt; FP06p11
+  FP06p12{&quot;account not found ?&quot;}
+  FP06p11 --&gt; FP06p12
+  FP06p13[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06p12 -- yes --&gt; FP06p13 --&gt; FP06END
+  FP06p14{&quot;duplicate email ?&quot;}
+  FP06p12 -- no --&gt; FP06p14
+  FP06p15[&quot;log warning + return 409&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06p14 -- yes --&gt; FP06p15 --&gt; FP06END
+  FP06p16[&quot;update_one(user)&lt;br/&gt;W: User&quot;]:::w
+  FP06p14 -- no --&gt; FP06p16
+  FP06p17[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP06p16 --&gt; FP06p17
+  FP06p18[&quot;return jsonify(result), 200&lt;br/&gt;X: User&quot;]:::x
+  FP06p17 --&gt; FP06p18
+  FP06p18 --&gt; FP06END
+  FP06p11 -.-&gt; FP06EXC
+  FP06p16 -.-&gt; FP06EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP06rS([Start: render component]):::p
+  FP06r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: User(email, name, username, date_birth, password, photo) (UI)&quot;]:::e
+  FP06r2{&quot;required input missing ?&quot;}
+  FP06r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06r4[&quot;try: axios put(&#x27;/account&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP06r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP06r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP06r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP06r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP06rEND([End]):::p
+  FP06rS --&gt; FP06r1 --&gt; FP06r2
+  FP06r2 -- yes --&gt; FP06r3 --&gt; FP06rEND
+  FP06r2 -- no --&gt; FP06r4 --&gt; FP06r5 --&gt; FP06r6 --&gt; FP06rEND
+  FP06r4 -. error .-&gt; FP06r7 --&gt; FP06r8 --&gt; FP06rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP07"><h2>FP07 – Delete account</h2>
+<p class="meta">Route : <code>DELETE /account</code> · Données : User(id, password) · Mouvements du graphe Python : E=1 R=1 W=1 X=2 (total 5 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP07S([Start: DELETE /account]):::p
+  FP07p1[&quot;data = request.get_json()&lt;br/&gt;E: User(id, password)&quot;]:::e
+  FP07S --&gt; FP07p1
+  FP07END([End]):::p
+  FP07EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP07EXC --&gt; FP07END
+  FP07p2[&quot;try:&quot;]
+  FP07p1 --&gt; FP07p2
+  FP07p3{&quot;JWT valid ?&quot;}
+  FP07p2 --&gt; FP07p3
+  FP07p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP07p3 -- yes --&gt; FP07p4 --&gt; FP07END
+  FP07p5[&quot;user = find_one(id)&lt;br/&gt;R: User&quot;]:::r
+  FP07p3 -- no --&gt; FP07p5
+  FP07p6{&quot;account not found ?&quot;}
+  FP07p5 --&gt; FP07p6
+  FP07p7[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP07p6 -- yes --&gt; FP07p7 --&gt; FP07END
+  FP07p8{&quot;incorrect password ?&quot;}
+  FP07p6 -- no --&gt; FP07p8
+  FP07p9[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP07p8 -- yes --&gt; FP07p9 --&gt; FP07END
+  FP07p10[&quot;delete user + conversations&lt;br/&gt;W: User&quot;]:::w
+  FP07p8 -- no --&gt; FP07p10
+  FP07p11[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP07p10 --&gt; FP07p11
+  FP07p12[&quot;return jsonify(result), 200&lt;br/&gt;X: User&quot;]:::x
+  FP07p11 --&gt; FP07p12
+  FP07p12 --&gt; FP07END
+  FP07p5 -.-&gt; FP07EXC
+  FP07p10 -.-&gt; FP07EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP07rS([Start: render component]):::p
+  FP07r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: User(id, password) (UI)&quot;]:::e
+  FP07r2{&quot;required input missing ?&quot;}
+  FP07r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP07r4[&quot;try: axios delete(&#x27;/account&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP07r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP07r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP07r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP07r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP07rEND([End]):::p
+  FP07rS --&gt; FP07r1 --&gt; FP07r2
+  FP07r2 -- yes --&gt; FP07r3 --&gt; FP07rEND
+  FP07r2 -- no --&gt; FP07r4 --&gt; FP07r5 --&gt; FP07r6 --&gt; FP07rEND
+  FP07r4 -. error .-&gt; FP07r7 --&gt; FP07r8 --&gt; FP07rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP08"><h2>FP08 – View conversations history</h2>
+<p class="meta">Route : <code>GET /conversations</code> · Données : Conversation(user_id) · Mouvements du graphe Python : E=1 R=1 W=0 X=2 (total 4 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP08S([Start: GET /conversations]):::p
+  FP08p1[&quot;data = request.get_json()&lt;br/&gt;E: Conversation(user_id)&quot;]:::e
+  FP08S --&gt; FP08p1
+  FP08END([End]):::p
+  FP08EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP08EXC --&gt; FP08END
+  FP08p2[&quot;try:&quot;]
+  FP08p1 --&gt; FP08p2
+  FP08p3{&quot;JWT valid ?&quot;}
+  FP08p2 --&gt; FP08p3
+  FP08p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP08p3 -- yes --&gt; FP08p4 --&gt; FP08END
+  FP08p5[&quot;convs = find(user_id).sort(updated_at)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP08p3 -- no --&gt; FP08p5
+  FP08p6{&quot;empty history ?&quot;}
+  FP08p5 --&gt; FP08p6
+  FP08p7[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP08p6 -- yes --&gt; FP08p7 --&gt; FP08END
+  FP08p8[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP08p6 -- no --&gt; FP08p8
+  FP08p9[&quot;return jsonify(result), 200&lt;br/&gt;X: Conversation&quot;]:::x
+  FP08p8 --&gt; FP08p9
+  FP08p9 --&gt; FP08END
+  FP08p5 -.-&gt; FP08EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP08rS([Start: render component]):::p
+  FP08r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Conversation(user_id) (UI)&quot;]:::e
+  FP08r2{&quot;required input missing ?&quot;}
+  FP08r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP08r4[&quot;try: axios get(&#x27;/conversations&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP08r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP08r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP08r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP08r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP08rEND([End]):::p
+  FP08rS --&gt; FP08r1 --&gt; FP08r2
+  FP08r2 -- yes --&gt; FP08r3 --&gt; FP08rEND
+  FP08r2 -- no --&gt; FP08r4 --&gt; FP08r5 --&gt; FP08r6 --&gt; FP08rEND
+  FP08r4 -. error .-&gt; FP08r7 --&gt; FP08r8 --&gt; FP08rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP09"><h2>FP09 – Create conversations</h2>
+<p class="meta">Route : <code>POST /conversations</code> · Données : Conversation(title) · Mouvements du graphe Python : E=1 R=0 W=1 X=2 (total 4 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP09S([Start: POST /conversations]):::p
+  FP09p1[&quot;data = request.get_json()&lt;br/&gt;E: Conversation(title)&quot;]:::e
+  FP09S --&gt; FP09p1
+  FP09END([End]):::p
+  FP09EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP09EXC --&gt; FP09END
+  FP09p2[&quot;try:&quot;]
+  FP09p1 --&gt; FP09p2
+  FP09p3{&quot;JWT valid ?&quot;}
+  FP09p2 --&gt; FP09p3
+  FP09p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP09p3 -- yes --&gt; FP09p4 --&gt; FP09END
+  FP09p5{&quot;invalid title ?&quot;}
+  FP09p3 -- no --&gt; FP09p5
+  FP09p6[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP09p5 -- yes --&gt; FP09p6 --&gt; FP09END
+  FP09p7[&quot;insert_one(conversation)&lt;br/&gt;W: Conversation&quot;]:::w
+  FP09p5 -- no --&gt; FP09p7
+  FP09p8[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP09p7 --&gt; FP09p8
+  FP09p9[&quot;return jsonify(result), 200&lt;br/&gt;X: Conversation&quot;]:::x
+  FP09p8 --&gt; FP09p9
+  FP09p9 --&gt; FP09END
+  FP09p7 -.-&gt; FP09EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP09rS([Start: render component]):::p
+  FP09r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Conversation(title) (UI)&quot;]:::e
+  FP09r2{&quot;required input missing ?&quot;}
+  FP09r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP09r4[&quot;try: axios post(&#x27;/conversations&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP09r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP09r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP09r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP09r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP09rEND([End]):::p
+  FP09rS --&gt; FP09r1 --&gt; FP09r2
+  FP09r2 -- yes --&gt; FP09r3 --&gt; FP09rEND
+  FP09r2 -- no --&gt; FP09r4 --&gt; FP09r5 --&gt; FP09r6 --&gt; FP09rEND
+  FP09r4 -. error .-&gt; FP09r7 --&gt; FP09r8 --&gt; FP09rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP10"><h2>FP10 – Rename conversations</h2>
+<p class="meta">Route : <code>PUT /conversations/&lt;id&gt;</code> · Données : Conversation(id, title) · Mouvements du graphe Python : E=1 R=1 W=1 X=2 (total 5 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP10S([Start: PUT /conversations/&lt;id&gt;]):::p
+  FP10p1[&quot;data = request.get_json()&lt;br/&gt;E: Conversation(id, title)&quot;]:::e
+  FP10S --&gt; FP10p1
+  FP10END([End]):::p
+  FP10EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP10EXC --&gt; FP10END
+  FP10p2[&quot;try:&quot;]
+  FP10p1 --&gt; FP10p2
+  FP10p3{&quot;JWT valid ?&quot;}
+  FP10p2 --&gt; FP10p3
+  FP10p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP10p3 -- yes --&gt; FP10p4 --&gt; FP10END
+  FP10p5{&quot;invalid title ?&quot;}
+  FP10p3 -- no --&gt; FP10p5
+  FP10p6[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP10p5 -- yes --&gt; FP10p6 --&gt; FP10END
+  FP10p7[&quot;conv = find_one(id, user_id)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP10p5 -- no --&gt; FP10p7
+  FP10p8{&quot;conversation not found ?&quot;}
+  FP10p7 --&gt; FP10p8
+  FP10p9[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP10p8 -- yes --&gt; FP10p9 --&gt; FP10END
+  FP10p10[&quot;update_one(title, updated_at)&lt;br/&gt;W: Conversation&quot;]:::w
+  FP10p8 -- no --&gt; FP10p10
+  FP10p11[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP10p10 --&gt; FP10p11
+  FP10p12[&quot;return jsonify(result), 200&lt;br/&gt;X: Conversation&quot;]:::x
+  FP10p11 --&gt; FP10p12
+  FP10p12 --&gt; FP10END
+  FP10p7 -.-&gt; FP10EXC
+  FP10p10 -.-&gt; FP10EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP10rS([Start: render component]):::p
+  FP10r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Conversation(id, title) (UI)&quot;]:::e
+  FP10r2{&quot;required input missing ?&quot;}
+  FP10r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP10r4[&quot;try: axios put(&#x27;/conversations/&lt;id&gt;&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP10r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP10r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP10r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP10r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP10rEND([End]):::p
+  FP10rS --&gt; FP10r1 --&gt; FP10r2
+  FP10r2 -- yes --&gt; FP10r3 --&gt; FP10rEND
+  FP10r2 -- no --&gt; FP10r4 --&gt; FP10r5 --&gt; FP10r6 --&gt; FP10rEND
+  FP10r4 -. error .-&gt; FP10r7 --&gt; FP10r8 --&gt; FP10rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP11"><h2>FP11 – Delete Conversation</h2>
+<p class="meta">Route : <code>DELETE /conversations/&lt;id&gt;</code> · Données : Conversation(id) · Mouvements du graphe Python : E=1 R=1 W=1 X=2 (total 5 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP11S([Start: DELETE /conversations/&lt;id&gt;]):::p
+  FP11p1[&quot;data = request.get_json()&lt;br/&gt;E: Conversation(id)&quot;]:::e
+  FP11S --&gt; FP11p1
+  FP11END([End]):::p
+  FP11EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP11EXC --&gt; FP11END
+  FP11p2[&quot;try:&quot;]
+  FP11p1 --&gt; FP11p2
+  FP11p3{&quot;JWT valid ?&quot;}
+  FP11p2 --&gt; FP11p3
+  FP11p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP11p3 -- yes --&gt; FP11p4 --&gt; FP11END
+  FP11p5[&quot;conv = find_one(id, user_id)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP11p3 -- no --&gt; FP11p5
+  FP11p6{&quot;conversation not found ?&quot;}
+  FP11p5 --&gt; FP11p6
+  FP11p7[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP11p6 -- yes --&gt; FP11p7 --&gt; FP11END
+  FP11p8[&quot;delete conversation + shared links&lt;br/&gt;W: Conversation&quot;]:::w
+  FP11p6 -- no --&gt; FP11p8
+  FP11p9[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP11p8 --&gt; FP11p9
+  FP11p10[&quot;return jsonify(result), 200&lt;br/&gt;X: Conversation&quot;]:::x
+  FP11p9 --&gt; FP11p10
+  FP11p10 --&gt; FP11END
+  FP11p5 -.-&gt; FP11EXC
+  FP11p8 -.-&gt; FP11EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP11rS([Start: render component]):::p
+  FP11r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Conversation(id) (UI)&quot;]:::e
+  FP11r2{&quot;required input missing ?&quot;}
+  FP11r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP11r4[&quot;try: axios delete(&#x27;/conversations/&lt;id&gt;&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP11r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP11r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP11r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP11r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP11rEND([End]):::p
+  FP11rS --&gt; FP11r1 --&gt; FP11r2
+  FP11r2 -- yes --&gt; FP11r3 --&gt; FP11rEND
+  FP11r2 -- no --&gt; FP11r4 --&gt; FP11r5 --&gt; FP11r6 --&gt; FP11rEND
+  FP11r4 -. error .-&gt; FP11r7 --&gt; FP11r8 --&gt; FP11rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP12"><h2>FP12 – Get conversation</h2>
+<p class="meta">Route : <code>GET /conversations/&lt;id&gt;</code> · Données : Conversation(id) · Mouvements du graphe Python : E=1 R=1 W=0 X=2 (total 4 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP12S([Start: GET /conversations/&lt;id&gt;]):::p
+  FP12p1[&quot;data = request.get_json()&lt;br/&gt;E: Conversation(id)&quot;]:::e
+  FP12S --&gt; FP12p1
+  FP12END([End]):::p
+  FP12EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP12EXC --&gt; FP12END
+  FP12p2[&quot;try:&quot;]
+  FP12p1 --&gt; FP12p2
+  FP12p3{&quot;JWT valid ?&quot;}
+  FP12p2 --&gt; FP12p3
+  FP12p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP12p3 -- yes --&gt; FP12p4 --&gt; FP12END
+  FP12p5[&quot;conv = find_one(id, user_id)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP12p3 -- no --&gt; FP12p5
+  FP12p6{&quot;conversation not found ?&quot;}
+  FP12p5 --&gt; FP12p6
+  FP12p7[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP12p6 -- yes --&gt; FP12p7 --&gt; FP12END
+  FP12p8[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP12p6 -- no --&gt; FP12p8
+  FP12p9[&quot;return jsonify(result), 200&lt;br/&gt;X: Conversation&quot;]:::x
+  FP12p8 --&gt; FP12p9
+  FP12p9 --&gt; FP12END
+  FP12p5 -.-&gt; FP12EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP12rS([Start: render component]):::p
+  FP12r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Conversation(id) (UI)&quot;]:::e
+  FP12r2{&quot;required input missing ?&quot;}
+  FP12r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP12r4[&quot;try: axios get(&#x27;/conversations/&lt;id&gt;&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP12r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP12r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP12r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP12r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP12rEND([End]):::p
+  FP12rS --&gt; FP12r1 --&gt; FP12r2
+  FP12r2 -- yes --&gt; FP12r3 --&gt; FP12rEND
+  FP12r2 -- no --&gt; FP12r4 --&gt; FP12r5 --&gt; FP12r6 --&gt; FP12rEND
+  FP12r4 -. error .-&gt; FP12r7 --&gt; FP12r8 --&gt; FP12rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP13"><h2>FP13 – Generate response</h2>
+<p class="meta">Route : <code>POST /conversations/&lt;id&gt;/generate</code> · Données : Message(content, author) · Mouvements du graphe Python : E=2 R=1 W=1 X=3 (total 7 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP13S([Start: POST /conversations/&lt;id&gt;/generate]):::p
+  FP13p1[&quot;data = request.get_json()&lt;br/&gt;E: Message(content, author)&quot;]:::e
+  FP13S --&gt; FP13p1
+  FP13END([End]):::p
+  FP13EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP13EXC --&gt; FP13END
+  FP13p2[&quot;try:&quot;]
+  FP13p1 --&gt; FP13p2
+  FP13p3{&quot;JWT valid ?&quot;}
+  FP13p2 --&gt; FP13p3
+  FP13p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP13p3 -- yes --&gt; FP13p4 --&gt; FP13END
+  FP13p5{&quot;empty text prompt ?&quot;}
+  FP13p3 -- no --&gt; FP13p5
+  FP13p6[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP13p5 -- yes --&gt; FP13p6 --&gt; FP13END
+  FP13p7[&quot;conv = find_one(id) (mapping)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP13p5 -- no --&gt; FP13p7
+  FP13p8[&quot;reply = llm.generate(prompt)&lt;br/&gt;X + E: external actor&quot;]:::x
+  FP13p7 --&gt; FP13p8
+  FP13p9{&quot;LLM failure ?&quot;}
+  FP13p8 --&gt; FP13p9
+  FP13p10[&quot;log warning + return 502&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP13p9 -- yes --&gt; FP13p10 --&gt; FP13END
+  FP13p11[&quot;store user + assistant messages&lt;br/&gt;W: Message&quot;]:::w
+  FP13p9 -- no --&gt; FP13p11
+  FP13p12[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP13p11 --&gt; FP13p12
+  FP13p13[&quot;return jsonify(result), 200&lt;br/&gt;X: Message&quot;]:::x
+  FP13p12 --&gt; FP13p13
+  FP13p13 --&gt; FP13END
+  FP13p7 -.-&gt; FP13EXC
+  FP13p8 -.-&gt; FP13EXC
+  FP13p11 -.-&gt; FP13EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP13rS([Start: render component]):::p
+  FP13r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Message(content, author) (UI)&quot;]:::e
+  FP13r2{&quot;required input missing ?&quot;}
+  FP13r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP13r4[&quot;try: axios post(&#x27;/conversations/&lt;id&gt;/generate&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP13r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP13r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP13r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP13r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP13rEND([End]):::p
+  FP13rS --&gt; FP13r1 --&gt; FP13r2
+  FP13r2 -- yes --&gt; FP13r3 --&gt; FP13rEND
+  FP13r2 -- no --&gt; FP13r4 --&gt; FP13r5 --&gt; FP13r6 --&gt; FP13rEND
+  FP13r4 -. error .-&gt; FP13r7 --&gt; FP13r8 --&gt; FP13rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP14"><h2>FP14 – Regenerate response</h2>
+<p class="meta">Route : <code>POST /conversations/&lt;id&gt;/regenerate</code> · Données : Message(id) · Mouvements du graphe Python : E=2 R=1 W=1 X=3 (total 7 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP14S([Start: POST /conversations/&lt;id&gt;/regenerate]):::p
+  FP14p1[&quot;data = request.get_json()&lt;br/&gt;E: Message(id)&quot;]:::e
+  FP14S --&gt; FP14p1
+  FP14END([End]):::p
+  FP14EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP14EXC --&gt; FP14END
+  FP14p2[&quot;try:&quot;]
+  FP14p1 --&gt; FP14p2
+  FP14p3{&quot;JWT valid ?&quot;}
+  FP14p2 --&gt; FP14p3
+  FP14p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP14p3 -- yes --&gt; FP14p4 --&gt; FP14END
+  FP14p5[&quot;conv = find_one(id) (mapping)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP14p3 -- no --&gt; FP14p5
+  FP14p6{&quot;last user prompt missing ?&quot;}
+  FP14p5 --&gt; FP14p6
+  FP14p7[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP14p6 -- yes --&gt; FP14p7 --&gt; FP14END
+  FP14p8[&quot;reply = llm.generate(prompt)&lt;br/&gt;X + E: external actor&quot;]:::x
+  FP14p6 -- no --&gt; FP14p8
+  FP14p9{&quot;LLM failure ?&quot;}
+  FP14p8 --&gt; FP14p9
+  FP14p10[&quot;log warning + return 502&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP14p9 -- yes --&gt; FP14p10 --&gt; FP14END
+  FP14p11[&quot;store new message&lt;br/&gt;W: Message&quot;]:::w
+  FP14p9 -- no --&gt; FP14p11
+  FP14p12[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP14p11 --&gt; FP14p12
+  FP14p13[&quot;return jsonify(result), 200&lt;br/&gt;X: Message&quot;]:::x
+  FP14p12 --&gt; FP14p13
+  FP14p13 --&gt; FP14END
+  FP14p5 -.-&gt; FP14EXC
+  FP14p8 -.-&gt; FP14EXC
+  FP14p11 -.-&gt; FP14EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP14rS([Start: render component]):::p
+  FP14r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Message(id) (UI)&quot;]:::e
+  FP14r2{&quot;required input missing ?&quot;}
+  FP14r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP14r4[&quot;try: axios post(&#x27;/conversations/&lt;id&gt;/regenerate&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP14r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP14r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP14r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP14r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP14rEND([End]):::p
+  FP14rS --&gt; FP14r1 --&gt; FP14r2
+  FP14r2 -- yes --&gt; FP14r3 --&gt; FP14rEND
+  FP14r2 -- no --&gt; FP14r4 --&gt; FP14r5 --&gt; FP14r6 --&gt; FP14rEND
+  FP14r4 -. error .-&gt; FP14r7 --&gt; FP14r8 --&gt; FP14rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP15"><h2>FP15 – Share conversation</h2>
+<p class="meta">Route : <code>POST /conversations/&lt;id&gt;/share</code> · Données : Conversation(id) · Mouvements du graphe Python : E=1 R=1 W=1 X=2 (total 5 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP15S([Start: POST /conversations/&lt;id&gt;/share]):::p
+  FP15p1[&quot;data = request.get_json()&lt;br/&gt;E: Conversation(id)&quot;]:::e
+  FP15S --&gt; FP15p1
+  FP15END([End]):::p
+  FP15EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP15EXC --&gt; FP15END
+  FP15p2[&quot;try:&quot;]
+  FP15p1 --&gt; FP15p2
+  FP15p3{&quot;JWT valid ?&quot;}
+  FP15p2 --&gt; FP15p3
+  FP15p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP15p3 -- yes --&gt; FP15p4 --&gt; FP15END
+  FP15p5[&quot;conv = find_one(id, user_id)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP15p3 -- no --&gt; FP15p5
+  FP15p6{&quot;conversation not found ?&quot;}
+  FP15p5 --&gt; FP15p6
+  FP15p7[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP15p6 -- yes --&gt; FP15p7 --&gt; FP15END
+  FP15p8[&quot;insert_one(shared link)&lt;br/&gt;W: SharedConversation&quot;]:::w
+  FP15p6 -- no --&gt; FP15p8
+  FP15p9[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP15p8 --&gt; FP15p9
+  FP15p10[&quot;return jsonify(result), 200&lt;br/&gt;X: SharedConversation&quot;]:::x
+  FP15p9 --&gt; FP15p10
+  FP15p10 --&gt; FP15END
+  FP15p5 -.-&gt; FP15EXC
+  FP15p8 -.-&gt; FP15EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP15rS([Start: render component]):::p
+  FP15r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: Conversation(id) (UI)&quot;]:::e
+  FP15r2{&quot;required input missing ?&quot;}
+  FP15r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP15r4[&quot;try: axios post(&#x27;/conversations/&lt;id&gt;/share&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP15r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP15r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP15r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP15r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP15rEND([End]):::p
+  FP15rS --&gt; FP15r1 --&gt; FP15r2
+  FP15r2 -- yes --&gt; FP15r3 --&gt; FP15rEND
+  FP15r2 -- no --&gt; FP15r4 --&gt; FP15r5 --&gt; FP15r6 --&gt; FP15rEND
+  FP15r4 -. error .-&gt; FP15r7 --&gt; FP15r8 --&gt; FP15rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP16"><h2>FP16 – Get shared conversation</h2>
+<p class="meta">Route : <code>GET /shared/&lt;link&gt;</code> · Données : SharedConversation(link) · Mouvements du graphe Python : E=1 R=2 W=0 X=2 (total 5 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP16S([Start: GET /shared/&lt;link&gt;]):::p
+  FP16p1[&quot;data = request.get_json()&lt;br/&gt;E: SharedConversation(link)&quot;]:::e
+  FP16S --&gt; FP16p1
+  FP16END([End]):::p
+  FP16EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP16EXC --&gt; FP16END
+  FP16p2[&quot;try:&quot;]
+  FP16p1 --&gt; FP16p2
+  FP16p3[&quot;shared = find_one(link)&lt;br/&gt;R: SharedConversation&quot;]:::r
+  FP16p2 --&gt; FP16p3
+  FP16p4{&quot;link not found ?&quot;}
+  FP16p3 --&gt; FP16p4
+  FP16p5[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP16p4 -- yes --&gt; FP16p5 --&gt; FP16END
+  FP16p6[&quot;conv = find_one(conversation_id)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP16p4 -- no --&gt; FP16p6
+  FP16p7[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP16p6 --&gt; FP16p7
+  FP16p8[&quot;return jsonify(result), 200&lt;br/&gt;X: Conversation&quot;]:::x
+  FP16p7 --&gt; FP16p8
+  FP16p8 --&gt; FP16END
+  FP16p3 -.-&gt; FP16EXC
+  FP16p6 -.-&gt; FP16EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP16rS([Start: render component]):::p
+  FP16r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: SharedConversation(link) (UI)&quot;]:::e
+  FP16r2{&quot;required input missing ?&quot;}
+  FP16r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP16r4[&quot;try: axios get(&#x27;/shared/&lt;link&gt;&#x27;)&lt;br/&gt;X: request to API&quot;]:::x
+  FP16r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP16r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP16r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP16r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP16rEND([End]):::p
+  FP16rS --&gt; FP16r1 --&gt; FP16r2
+  FP16r2 -- yes --&gt; FP16r3 --&gt; FP16rEND
+  FP16r2 -- no --&gt; FP16r4 --&gt; FP16r5 --&gt; FP16r6 --&gt; FP16rEND
+  FP16r4 -. error .-&gt; FP16r7 --&gt; FP16r8 --&gt; FP16rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section><section id="FP17"><h2>FP17 – Add feedback to response</h2>
+<p class="meta">Route : <code>POST /conversations/&lt;id&gt;/messages/&lt;mid&gt;/feedback</code> · Données : MessageFeedback(rating) · Mouvements du graphe Python : E=1 R=2 W=1 X=2 (total 6 CFP)</p>
+<div class="two"><div><h3>Python (Flask + PyMongo)</h3><pre class="mermaid">
+flowchart TD
+  FP17S([Start: POST /conversations/&lt;id&gt;/messages/&lt;mid&gt;/feedback]):::p
+  FP17p1[&quot;data = request.get_json()&lt;br/&gt;E: MessageFeedback(rating)&quot;]:::e
+  FP17S --&gt; FP17p1
+  FP17END([End]):::p
+  FP17EXC[&quot;except Exception:&lt;br/&gt;logger.exception + return 500&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP17EXC --&gt; FP17END
+  FP17p2[&quot;try:&quot;]
+  FP17p1 --&gt; FP17p2
+  FP17p3{&quot;JWT valid ?&quot;}
+  FP17p2 --&gt; FP17p3
+  FP17p4[&quot;log warning + return 401&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP17p3 -- yes --&gt; FP17p4 --&gt; FP17END
+  FP17p5{&quot;invalid rating ?&quot;}
+  FP17p3 -- no --&gt; FP17p5
+  FP17p6[&quot;log warning + return 400&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP17p5 -- yes --&gt; FP17p6 --&gt; FP17END
+  FP17p7[&quot;conv = find_one(id, user_id)&lt;br/&gt;R: Conversation&quot;]:::r
+  FP17p5 -- no --&gt; FP17p7
+  FP17p8{&quot;conversation not found ?&quot;}
+  FP17p7 --&gt; FP17p8
+  FP17p9[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP17p8 -- yes --&gt; FP17p9 --&gt; FP17END
+  FP17p10[&quot;msg = find message in mapping&lt;br/&gt;R: Message&quot;]:::r
+  FP17p8 -- no --&gt; FP17p10
+  FP17p11{&quot;message not found ?&quot;}
+  FP17p10 --&gt; FP17p11
+  FP17p12[&quot;log warning + return 404&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP17p11 -- yes --&gt; FP17p12 --&gt; FP17END
+  FP17p13[&quot;insert_one(feedback)&lt;br/&gt;W: MessageFeedback&quot;]:::w
+  FP17p11 -- no --&gt; FP17p13
+  FP17p14[&quot;logger.info(&#x27;success&#x27;)&quot;]
+  FP17p13 --&gt; FP17p14
+  FP17p15[&quot;return jsonify(result), 200&lt;br/&gt;X: MessageFeedback&quot;]:::x
+  FP17p14 --&gt; FP17p15
+  FP17p15 --&gt; FP17END
+  FP17p7 -.-&gt; FP17EXC
+  FP17p10 -.-&gt; FP17EXC
+  FP17p13 -.-&gt; FP17EXC
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div><div><h3>React (hooks + Axios)</h3><pre class="mermaid">
+flowchart TD
+  FP17rS([Start: render component]):::p
+  FP17r1[&quot;handleSubmit / useEffect&lt;br/&gt;E: MessageFeedback(rating) (UI)&quot;]:::e
+  FP17r2{&quot;required input missing ?&quot;}
+  FP17r3[&quot;setError(message)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP17r4[&quot;try: axios post(&#x27;/conversations/&lt;id&gt;/messages/&lt;mid&gt;/feedback&#x27;)&lt;br/&gt;JWT in Authorization header&lt;br/&gt;X: request to API&quot;]:::x
+  FP17r5[&quot;response received&lt;br/&gt;E: API response&quot;]:::e
+  FP17r6[&quot;setResult(data)&lt;br/&gt;X: display (UI)&quot;]:::x
+  FP17r7[&quot;catch(err): error response&lt;br/&gt;E: E/CMessage&quot;]:::e
+  FP17r8[&quot;setError(err.response?.data?.error || &#x27;Network error&#x27;)&lt;br/&gt;X: E/CMessage&quot;]:::x
+  FP17rEND([End]):::p
+  FP17rS --&gt; FP17r1 --&gt; FP17r2
+  FP17r2 -- yes --&gt; FP17r3 --&gt; FP17rEND
+  FP17r2 -- no --&gt; FP17r4 --&gt; FP17r5 --&gt; FP17r6 --&gt; FP17rEND
+  FP17r4 -. error .-&gt; FP17r7 --&gt; FP17r8 --&gt; FP17rEND
+  classDef e fill:#c4b5fd,stroke:#6d28d9,color:#000
+  classDef x fill:#fca5a5,stroke:#b91c1c,color:#000
+  classDef r fill:#fde68a,stroke:#b45309,color:#000
+  classDef w fill:#86efac,stroke:#15803d,color:#000
+  classDef p fill:#e5e7eb,stroke:#6b7280,color:#000
+</pre></div></div></section>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,securityLevel:'loose',flowchart:{htmlLabels:true}});</script></body></html>
