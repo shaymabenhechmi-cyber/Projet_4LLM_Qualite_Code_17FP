@@ -1,0 +1,10 @@
+{
+  "name": "chatbot-fp-client",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint src"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

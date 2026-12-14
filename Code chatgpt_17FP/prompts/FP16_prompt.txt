@@ -1,0 +1,9 @@
+Generate the FP16 functional process: Get shared conversation for the chatbot case study.
+
+Implement it in the requested language (Python backend / React frontend). Use these case-study data groups and attributes:
+- SharedConversation/Conversation: link; id,conversation_id; mapping,title
+- E/CMessage: message (distinguish confirmation, failure/diagnosis and unexpected-error logging)
+Functional boundary: this process only; do not implement other FP.
+Triggering event: an explicit user request for "Get shared conversation".
+Data movements to consider: E: SharedConversation(link); R: SharedConversation(id,conversation_id), Conversation(mapping,title); X: shared conversation content.
+Requirements: validate required inputs; check ownership/authorization where applicable; return a structured success/error result; log success, failure and unexpected error; avoid logging passwords or access tokens; keep code readable and modular. For external authentication and LLM generation, clearly isolate a mock/demo provider and document that production integration is required. Do not invent extra functional requirements.
